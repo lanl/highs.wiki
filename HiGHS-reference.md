@@ -129,7 +129,6 @@ The following keys can be used in [`RawSolution`](https://pkg.go.dev/github.com/
 | objective_function_value | `float64` | Objective function value |
 | primal_solution_status | `int` | Model primal solution status: 0 → No solution; 1 → Infeasible point; 2 → Feasible point |
 | qp_iteration_count | `int` | Iteration count for QP solver |
-| qp_iteration_count | `int` | Iteration count for QP solver |
 | simplex_iteration_count | `int` | Iteration count for simplex solver |
 | sum_dual_infeasibilities | `float64` | Sum of dual infeasibilities |
 | sum_primal_infeasibilities | `float64` | Sum of primal infeasibilities |
