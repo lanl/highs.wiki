@@ -1,5 +1,5 @@
-A Brief Linear-Programming Tutorial
-===================================
+A brief highs tutorial
+======================
 
 Let's consider the problem posed in the [`highs` README file](https://github.com/lanl/highs/blob/master/README.md):
 
