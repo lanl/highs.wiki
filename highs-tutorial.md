@@ -28,7 +28,7 @@ As we're solving for the face values of A, B, C, $x$ should be defined as a vect
 \end{array}
 ```
 
-The problem asks us to maximize rather than minimize, which is allowed in the model.  (Minimizing $f(x)$ is equivalent to maximizing $-f(x)$.)  What we're maximizing is the total face value of A, B, and C, which is to say A + B + C.  We simply express A + B + C as the vector inner product of [1 1 1] and [A B C]:
+The problem asks us to maximize rather than minimize, but this represents a trivial modification.  (Minimizing $f(x)$ is equivalent to maximizing $-f(x)$ although the software supports a minimization/maximization flag for convenience.)  What we're maximizing is the total face value of A, B, and C, which is to say A + B + C.  We simply express A + B + C as the vector inner product of [1 1 1] and [A B C]:
 
 ```math
 \begin{array}{ll}
@@ -36,9 +36,9 @@ The problem asks us to maximize rather than minimize, which is allowed in the mo
 \end{array}
 ```
 
-This is called the "objective function".
+This is called the *objective function*.
 
-The next step is to express all of the constraints on A, B, and C in terms of the matrix inequality $b_L \leq A x \leq b_H$.  (Here, $A$ is a matrix while A represents the first die's face value.)  Doing so typically requires a bit of algebraic manipulation but is rarely difficult.  Each constraint on A, B, and C will become a row of matrix $A$.
+The next step is to express all of the constraints on A, B, and C in terms of the matrix inequality $b_L \leq A x \leq b_H$.  (Here, $A$ represents a matrix while A represents the first die's face value.)  Doing so typically requires a bit of algebraic manipulation but is rarely difficult.  Each constraint on A, B, and C will become a row of matrix $A$.
 
 The first constraint that needs to be imposed is that the difference in face value between A and B is exactly twice the difference in face value between B and C.  As a mathematical expression that means A − B = 2(B − C).  This is how that expression can be converted to the required form:
 
@@ -58,7 +58,7 @@ The second constraint that needs to be imposed is that B is strictly greater tha
 
 Because only ≤ is supported, not <, we had to replace 0 < B − C with 1 ≤ B − C in the above.
 
-The two row constraints (as they're called) can now be added to our model:
+The two *row constraints* (as they're called) can now be added to our model:
 
 ```math
 \begin{array}{ll}
@@ -68,7 +68,7 @@ The two row constraints (as they're called) can now be added to our model:
 \end{array}
 ```
 
-The problem implicitly specifies some column constraints.  (In this context, a "column" is one of the variables in $x$: A, B, or C.)  As A, B, and C are six-sided dice, each must take a value between 1 and 6.  This is easy to express in a model:
+The problem implicitly specifies some *column constraints*.  (In this context, a "column" is one of the elements of $x$: A, B, or C.)  As A, B, and C are six-sided dice, each must take a value between 1 and 6.  This is easy to express in a model:
 
 ```math
 \begin{array}{ll}
@@ -78,7 +78,7 @@ The problem implicitly specifies some column constraints.  (In this context, a "
 \end{array}
 ```
 
-Finally, the problem is in fact a *mixed-integer* programming (MIP) problem, also known as a mixed-integer linear-programming (MILP) problem because some—in fact in this case, all—variables being solved for (A, B, and C) are integers.  The model simply needs to be given that information:
+Finally, the problem is in fact a *mixed-integer programming* (MIP) problem, also known as a *mixed-integer linear-programming* (MILP) problem, because some—in fact, in this case, all—variables being solved for (A, B, and C) are integers.  The model simply needs to be given that information:
 
 ```math
 \begin{array}{ll}
@@ -106,7 +106,7 @@ Putting all of the above together yields the complete model for HiGHS to solve:
 Expression in Go
 ----------------
 
-The `highs` package supports a reasonably direct translation of a model to Go code.  A model can be expressed by assigning values to the fields of a [`Model`](https://pkg.go.dev/github.com/lanl/highs#Model) `struct` or by invoking methods on an opaque [`RawModel`](https://pkg.go.dev/github.com/lanl/highs#RawModel) object.  The former tends to be easier to use while the latter provides additional functionality.  We will use `Model` here.
+The `highs` package supports a reasonably direct translation of a model to Go code.  A model can be expressed by assigning values to the fields of a [`Model`](https://pkg.go.dev/github.com/lanl/highs#Model) `struct` or by invoking methods on an opaque [`RawModel`](https://pkg.go.dev/github.com/lanl/highs#RawModel) object.  The former tends to be easier to use while the latter provides additional functionality.  We will use `Model` for the current example.
 
 We start by declaring a `Model` variable:
 ```Go
@@ -123,7 +123,7 @@ m.ColCosts = []float64{1.0, 1.0, 1.0}
 ```
 The constant offset, $o$, is zero.  As this is the default value we can omit the assignment to `m.Offset`.
 
-`highs` provides two mechanisms for defining the $A$ matrix and the $b_L$ and $b_H$ bounds.  Large problems are best specified in terms of `ConstMatrix` ($A$), a list of nonzero elements; and `RowLower` ($b_L$) and `RowUpper` ($b_H$), each a dense list of values.  As our problem is small, we can use the [`AddDenseRow`](https://pkg.go.dev/github.com/lanl/highs#Model.AddDenseRow) convenience method to supply the two row constraints:
+`highs` provides two mechanisms for defining the $A$ matrix and the $b_L$ and $b_H$ bounds.  Large problems are best specified in terms of `ConstMatrix` (for $A$), a list of nonzero elements; and `RowLower` (for $b_L$) and `RowUpper` (for $b_H$), each a dense list of values.  As our problem is small, we can use the [`AddDenseRow`](https://pkg.go.dev/github.com/lanl/highs#Model.AddDenseRow) convenience method to supply the two row constraints:
 ```Go
 m.AddDenseRow(0.0, []float64{1.0, -3.0, 2.0}, 0.0)
 m.AddDenseRow(1.0, []float64{0.0, 1.0, -1.0}, math.Inf(1))
