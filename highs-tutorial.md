@@ -108,6 +108,16 @@ Expression in Go
 
 The `highs` package supports a reasonably direct translation of a model to Go code.  A model can be expressed by assigning values to the fields of a [`Model`](https://pkg.go.dev/github.com/lanl/highs#Model) `struct` or by invoking methods on an opaque [`RawModel`](https://pkg.go.dev/github.com/lanl/highs#RawModel) object.  The former tends to be easier to use while the latter provides additional functionality.  We will use `Model` for the current example.
 
+### Objective function
+
+```math
+\begin{array}{ll}
+  \text{Find vector}    & x
+                          \quad \text{(where~} x \equiv \begin{bmatrix} A \\ B \\ C \end{bmatrix} \text{)} \\
+  \text{that maximizes} & \begin{bmatrix} 1 \\ 1 \\ 1 \end{bmatrix}^T x + 0
+\end{array}
+```
+
 We start by declaring a `Model` variable:
 ```Go
 var m highs.Model
@@ -123,10 +133,30 @@ m.ColCosts = []float64{1.0, 1.0, 1.0}
 ```
 The constant offset, $o$, is zero.  As this is the default value we can omit the assignment to `m.Offset`.
 
+### Row constraints
+
+```math
+\begin{array}{ll}
+  \text{subject to}     & \begin{bmatrix} 0 \\ 1 \end{bmatrix}
+                          \leq \begin{bmatrix} 1 & -3 & 2 \\ 0 & 1 & -1 \end{bmatrix} x
+                          \leq \begin{bmatrix} 0 \\ \infty \end{bmatrix}
+\end{array}
+```
+
 `highs` provides two mechanisms for defining the $A$ matrix and the $b_L$ and $b_H$ bounds.  Large problems are best specified in terms of `ConstMatrix` (for $A$), a list of nonzero elements; and `RowLower` (for $b_L$) and `RowUpper` (for $b_H$), each a dense list of values.  As our problem is small, we can use the [`AddDenseRow`](https://pkg.go.dev/github.com/lanl/highs#Model.AddDenseRow) convenience method to supply the two row constraints:
 ```Go
 m.AddDenseRow(0.0, []float64{1.0, -3.0, 2.0}, 0.0)
 m.AddDenseRow(1.0, []float64{0.0, 1.0, -1.0}, math.Inf(1))
+```
+
+### Column constraints
+
+```math
+\begin{array}{ll}
+  \text{and}            & \begin{bmatrix} 1 \\ 1 \\ 1 \end{bmatrix}
+                          \leq x
+                          \leq \begin{bmatrix} 6 \\ 6 \\ 6 \end{bmatrix}
+\end{array}
 ```
 
 Column constraints are provided via the `ColLower` and `ColUpper` fields:
@@ -135,10 +165,20 @@ m.ColLower = []float64{1.0, 1.0, 1.0}
 m.ColUpper = []float64{6.0, 6.0, 6.0}
 ```
 
+### Type constraints
+
+```math
+\begin{array}{ll}
+  \text{with}           & x_0, x_1, x_2 \in \mathbb{Z}
+\end{array}
+```
+
 The final line in the model indicates that A, B, and C should be integer-valued ([`IntegerType`](https://pkg.go.dev/github.com/lanl/highs#VariableType)) instead of real-valued ([`ContinuousType`](https://pkg.go.dev/github.com/lanl/highs#VariableType)):
 ```Go
 m.VarTypes = []highs.VariableType{highs.IntegerType, highs.IntegerType, highs.IntegerType}
 ```
+
+### Final steps
 
 Once the model is constructed. `m.Solve` asks HiGHS to solve it.  The result is a [`Solution`](https://pkg.go.dev/github.com/lanl/highs#Solution) object.  The most important fields in a `Solution` are `Status`, which indicates if an optimal solution was found; `ColumnPrimal`, which represents the solution vector $x$; and `Objective`, which is the value of the objective function.
 
